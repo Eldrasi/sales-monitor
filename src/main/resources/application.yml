@@ -1,0 +1,98 @@
+app:
+
+  monitoring:
+    webhook-url: "https://chat.example.com/webhook"
+    default-check-interval: 300000
+  
+  databases:
+    asso:
+      url: "jdbc:postgresql://localhost:5432/main_db"
+      username: "${PG_MAIN_USER:postgres}"
+      password: "${PG_MAIN_PASS:password}"
+      driver-class-name: "org.postgresql.Driver"
+    
+    pg-analytics:
+      url: "jdbc:postgresql://localhost:5432/analytics_db"
+      username: "${PG_ANALYTICS_USER:postgres}"
+      password: "${PG_ANALYTICS_PASS:password}"
+      driver-class-name: "org.postgresql.Driver"
+    
+    oracle-sales:
+      url: "jdbc:oracle:thin:@localhost:1521:XE"
+      username: "${ORACLE_SALES_USER:system}"
+      password: "${ORACLE_SALES_PASS:password}"
+      driver-class-name: "oracle.jdbc.OracleDriver"
+
+  monitors:
+    - id: 1
+      name: "Проверка наличия оформленных полисов"
+      enabled: true
+      schedule:
+        type: fixed
+        everyMinutes: 10
+      dbRef: asso
+      minutesWindow: 2
+      sql: >
+        select process_instance_id
+        from application.application a
+          join process.process_instance pins on pins.id = a.process_instance_id
+          join process.process_state ps on ps.process_id = pins.process_id and pins.state_id = ps.id
+          left join organization.organization organization on a.organization_id = organization.id
+        where 1=1
+          and a.product_id = '1166418'
+          and a.contract_status = 'Подписан'
+          AND a.create_date AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Moscow'
+                BETWEEN (NOW() AT TIME ZONE 'Europe/Moscow' - INTERVAL '10 MINUTES')
+                AND (NOW() AT TIME ZONE 'Europe/Moscow')
+          and ps.name = 'Документы страхования отправлены на e-mail'
+          and a.virtu is null
+
+    - id: 2
+      name: "Продажи физ.лицам"
+      enabled: true
+      schedule:
+        type: fixed
+        everyMinutes: 15
+      dbRef: asso
+      minutesWindow: 1
+      sql: >
+        select count(*)
+        from sales s
+        where s.client_type = 'PHYSICAL'
+          and s.sale_date >= NOW() - INTERVAL '15 MINUTES'
+
+    - id: 3
+      name: "Продажи НЕ физ.лицам"
+      enabled: true
+      schedule:
+        type: fixed
+        everyMinutes: 1
+      dbRef: asso
+      minutesWindow: 1
+      sql: >
+        select count(*)
+        from sales s
+        where s.client_type = 'PHYSICAL'
+          and s.sale_date >= NOW() - INTERVAL '1 MINUTES'
+
+    - id: 4
+      name: "Продажи Н111Е физ.лицам"
+      enabled: true
+      schedule:
+        type: fixed
+        everyMinutes: 1
+      dbRef: asso
+      minutesWindow: 1
+      sql: >
+        select count(*)
+        from sales s
+        where s.client_type = 'PHYSICAL'
+          and s.sale_date >= NOW() - INTERVAL '1 MINUTES'
+
+spring:
+  application:
+    name: sales-monitor
+
+logging:
+  level:
+    com.monitoring: INFO

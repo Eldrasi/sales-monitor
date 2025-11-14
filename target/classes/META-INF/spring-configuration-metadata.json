@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "name": "app",
+      "type": "com.monitoring.model.MonitorConfig",
+      "sourceType": "com.monitoring.model.MonitorConfig"
+    },
+    {
+      "name": "app.databases.asso",
+      "type": "javax.sql.DataSource",
+      "sourceType": "com.monitoring.config.MultipleDataSourceConfig",
+      "sourceMethod": "pgMainDataSource()"
+    },
+    {
+      "name": "app.databases.oracle-sales",
+      "type": "javax.sql.DataSource",
+      "sourceType": "com.monitoring.config.MultipleDataSourceConfig",
+      "sourceMethod": "oracleSalesDataSource()"
+    },
+    {
+      "name": "app.databases.pg-analytics",
+      "type": "javax.sql.DataSource",
+      "sourceType": "com.monitoring.config.MultipleDataSourceConfig",
+      "sourceMethod": "pgAnalyticsDataSource()"
+    },
+    {
+      "name": "app.monitoring",
+      "type": "com.monitoring.model.MonitorConfig$MonitoringSettings",
+      "sourceType": "com.monitoring.model.MonitorConfig",
+      "sourceMethod": "getMonitoring()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.databases",
+      "type": "java.util.Map<java.lang.String,com.monitoring.model.MonitorConfig$DatabaseConfig>",
+      "sourceType": "com.monitoring.model.MonitorConfig"
+    },
+    {
+      "name": "app.monitoring.default-check-interval",
+      "type": "java.lang.Long",
+      "sourceType": "com.monitoring.model.MonitorConfig$MonitoringSettings"
+    },
+    {
+      "name": "app.monitoring.webhook-url",
+      "type": "java.lang.String",
+      "sourceType": "com.monitoring.model.MonitorConfig$MonitoringSettings"
+    },
+    {
+      "name": "app.monitors",
+      "type": "java.util.List<com.monitoring.model.MonitorConfig$MonitorSettings>",
+      "sourceType": "com.monitoring.model.MonitorConfig"
+    }
+  ],
+  "hints": []
+}

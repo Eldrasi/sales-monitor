@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  sales-monitor:
+    build: .
+    container_name: sales-monitor
+    ports:
+      - "8080:8080"
+    environment:
+      - PG_MAIN_USER=postgres
+      - PG_MAIN_PASS=password
+      - ORACLE_SALES_USER=system
+      - ORACLE_SALES_PASS=password
+      - PG_ANALYTICS_USER=postgres
+      - PG_ANALYTICS_PASS=password
+      - JAVA_OPTS=-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/monitoring/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - ./logs:/app/logs
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
