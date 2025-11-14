@@ -25,7 +25,7 @@ public class MonitorConfig {
 
     @Data
     public static class DatabaseConfig {
-        private String url;
+        private String jdbcUrl  ;
         private String username;
         private String password;
         private String driverClassName;

@@ -98,13 +98,11 @@ public class MonitoringController {
         html.append("<body>");
         html.append("    <div class='container'>");
         html.append("        <h1>📊 Сервис проверки процессов ОСАГО</h1>");
-
         html.append("        <div class='actions'>");
         html.append("            <button class='btn btn-refresh' onclick='location.reload()'>🔄 Обновить</button>");
         html.append("            <a href='/api/monitoring/health' class='btn'>🏥 Health Check</a>");
         html.append("            <a href='/api/monitoring/monitors' class='btn'>📋 JSON Data</a>");
         html.append("        </div>");
-
         html.append("        <table>");
         html.append("            <thead>");
         html.append("                <tr>");
@@ -117,7 +115,7 @@ public class MonitoringController {
         html.append("                    <th>Последняя \n проверка</th>");
         html.append("                    <th>Статус \n проверки</th>");
         html.append("                    <th>Уведомления \n отправлены</th>");
-        html.append("                    <th>Последняя \n ошибка</th>");
+//        html.append("                    <th>Последняя \n ошибка</th>");
 //        html.append("                    <th>Timeout Occurred</th>");
         html.append("                    <th>Actions</th>");
         html.append("                </tr>");
@@ -151,7 +149,7 @@ public class MonitoringController {
             html.append("                <td>").append(lastCheckTime).append("</td>");
             html.append("                <td class='").append(statusClass).append("'>").append(status).append("</td>");
             html.append("                <td>").append(notificationStatus).append("</td>");
-            html.append("                <td>").append(lastError.length() > 50 ? lastError.substring(0, 50) + "..." : lastError).append("</td>");
+//            html.append("                <td>").append(lastError.length() > 50 ? lastError.substring(0, 50) + "..." : lastError).append("</td>");
 //            html.append("                <td>").append(timeoutOccurred).append("</td>");
             html.append("                <td>");
             html.append("                    <button class='btn' onclick=\"forceCheck('").append(monitor.getId()).append("')\">Проверка</button>");
@@ -159,10 +157,8 @@ public class MonitoringController {
             html.append("                </td>");
             html.append("            </tr>");
         }
-
         html.append("            </tbody>");
         html.append("        </table>");
-
         html.append("        <script>");
         html.append("            function forceCheck(monitorId) {");
         html.append("                fetch('/api/monitoring/check/' + monitorId, { method: 'POST' })");
@@ -181,7 +177,6 @@ public class MonitoringController {
         html.append("                    });");
         html.append("            }");
         html.append("        </script>");
-
         html.append("    </div>");
         html.append("</body>");
         html.append("</html>");

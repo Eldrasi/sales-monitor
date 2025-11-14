@@ -3,8 +3,8 @@ package com.monitoring.service;
 import com.monitoring.config.DataSourceRouting;
 import com.monitoring.model.MonitorCheckResult;
 import com.monitoring.model.MonitorConfig;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -13,18 +13,21 @@ import java.util.concurrent.*;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class DatabaseService {
 
     private final Map<String, JdbcTemplate> jdbcTemplates;
     private final ExecutorService timeoutExecutor = Executors.newCachedThreadPool();
+
+    public DatabaseService(@Qualifier("jdbcTemplates") Map<String, JdbcTemplate> jdbcTemplates) {
+        this.jdbcTemplates = jdbcTemplates;
+    }
 
     public MonitorCheckResult checkMonitorWithTimeout(MonitorConfig.MonitorSettings monitorSettings) {
         long startTime = System.currentTimeMillis();
         long timeoutMillis = monitorSettings.getTimeoutMillis();
         String monitorName = monitorSettings.getName();
 
-        log.debug("Запуск монитора '{}' с таймаутом {} мс", monitorName, timeoutMillis);
+        log.info("Запуск монитора '{}' с таймаутом {} мс", monitorName, timeoutMillis);
 
         Future<MonitorCheckResult> future = timeoutExecutor.submit(() ->
                 checkMonitorInternal(monitorSettings, startTime)
@@ -82,7 +85,7 @@ public class DatabaseService {
         }
 
         try {
-            log.debug("Выполнение SQL для монитора '{}' в БД '{}'", monitorName, datasourceName);
+            log.info("Выполнение SQL для монитора '{}' в БД '{}'", monitorName, datasourceName);
 
             DataSourceRouting.setDataSource(datasourceName);
 
@@ -98,7 +101,7 @@ public class DatabaseService {
             boolean hasData = count != null && count > 0;
             long executionTime = System.currentTimeMillis() - startTime;
 
-            log.debug("Монитор '{}': найдено {} записей за {} мс", monitorName, count, executionTime);
+            log.info("Монитор '{}': найдено {} записей за {} мс", monitorName, count, executionTime);
 
             return MonitorCheckResult.success(hasData, executionTime);
 
@@ -122,7 +125,7 @@ public class DatabaseService {
                             try {
                                 DataSourceRouting.setDataSource(entry.getKey());
                                 entry.getValue().queryForObject("SELECT 1", Integer.class);
-                                log.debug("БД '{}' доступна", entry.getKey());
+                                log.info("БД '{}' доступна", entry.getKey());
                                 return true;
                             } catch (Exception e) {
                                 log.error("БД '{}' недоступна: {}", entry.getKey(), e.getMessage());

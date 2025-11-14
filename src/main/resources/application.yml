@@ -6,19 +6,19 @@ app:
   
   databases:
     asso:
-      url: "jdbc:postgresql://localhost:5432/main_db"
+      jdbcUrl: "jdbc:postgresql://localhost:5432/main_db"
       username: "${PG_MAIN_USER:postgres}"
       password: "${PG_MAIN_PASS:password}"
       driver-class-name: "org.postgresql.Driver"
     
     pg-analytics:
-      url: "jdbc:postgresql://localhost:5432/analytics_db"
+      jdbcUrl: "jdbc:postgresql://localhost:5432/analytics_db"
       username: "${PG_ANALYTICS_USER:postgres}"
       password: "${PG_ANALYTICS_PASS:password}"
       driver-class-name: "org.postgresql.Driver"
     
     oracle-sales:
-      url: "jdbc:oracle:thin:@localhost:1521:XE"
+      jdbcUrl: "jdbc:oracle:thin:@localhost:1521:XE"
       username: "${ORACLE_SALES_USER:system}"
       password: "${ORACLE_SALES_PASS:password}"
       driver-class-name: "oracle.jdbc.OracleDriver"
